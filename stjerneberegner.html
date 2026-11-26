@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stjerneberegner v1.0</title>
+    <style>
+        /* Klassisk tidligt internet-design: Ingen gradients, ingen skygger, ren struktur */
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 20px auto;
+            max-width: 680px;
+            padding: 0 15px;
+        }
+
+        h1 {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 26px;
+            border-bottom: 2px solid #000000;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 18px;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            text-decoration: underline;
+        }
+
+        .box {
+            border: 1px solid #000000;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        td {
+            padding: 6px 4px;
+            vertical-align: middle;
+        }
+
+        input[type="number"] {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            padding: 4px;
+            border: 1px solid #000000;
+            background-color: #ffffff;
+            width: 110px;
+        }
+
+        button {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 6px 14px;
+            border: 2px solid #000000;
+            background-color: #e0e0e0;
+            color: #000000;
+            cursor: pointer;
+        }
+
+        button:active {
+            background-color: #cccccc;
+        }
+
+        .result-box {
+            border: 2px solid #000000;
+            padding: 15px;
+            background-color: #ffffff;
+        }
+
+        .highlight {
+            font-weight: bold;
+            background-color: #ffffcc;
+            padding: 1px 4px;
+            border: 1px solid #cccccc;
+        }
+
+        .error {
+            color: #cc0000;
+            font-weight: bold;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px dashed #000000;
+            margin: 15px 0;
+        }
+
+        .footer {
+            font-size: 12px;
+            color: #555555;
+            margin-top: 30px;
+            border-top: 1px solid #000000;
+            padding-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>STJERNEBEREGNER [CSI / KUNDETILFREDSHED]</h1>
+    <p>Internt værktøj til beregning af stjerne-økonomi og effekten af at vende 1-stjernede sager.</p>
+
+    <!-- Input-boks -->
+    <div class="box">
+        <h2>1. Indtast nuværende status</h2>
+        <table>
+            <tr>
+                <td><label for="currentAvg">Nuværende gennemsnit (f.eks. 4.35):</label></td>
+                <td><input type="number" id="currentAvg" step="0.01" min="1" max="5" value="4.35"></td>
+            </tr>
+            <tr>
+                <td><label for="totalCount">Antal bedømmelser i alt:</label></td>
+                <td><input type="number" id="totalCount" step="1" min="1" value="120"></td>
+            </tr>
+            <tr>
+                <td><label for="targetAvg">Målsætning / KPI (standard 4.50):</label></td>
+                <td><input type="number" id="targetAvg" step="0.01" min="1" max="5" value="4.50"></td>
+            </tr>
+        </table>
+        <button type="button" onclick="calculateStars()">[ BEREGN RESULTAT ]</button>
+    </div>
+
+    <!-- Resultat-boks -->
+    <div class="result-box" id="outputBox">
+        <h2>2. Resultat & Matematisk Analyse</h2>
+        <div id="results">Indtast tal ovenfor og tryk på beregn.</div>
+    </div>
+
+    <div class="footer">
+        Dokument: index.html | Ingen cookies, ingen tracking, 100% ren matematik.
+    </div>
+
+    <script>
+        // Kører beregningen automatisk ved indlæsning
+        window.onload = function() {
+            calculateStars();
+        };
+
+        function calculateStars() {
+            const currentAvg = parseFloat(document.getElementById('currentAvg').value);
+            const totalCount = parseInt(document.getElementById('totalCount').value, 10);
+            const targetAvg = parseFloat(document.getElementById('targetAvg').value);
+            const resultsDiv = document.getElementById('results');
+
+            // Simpel validering af input
+            if (isNaN(currentAvg) || isNaN(totalCount) || isNaN(targetAvg) || totalCount < 1) {
+                resultsDiv.innerHTML = '<p class="error">FEJL: Indtast venligst gyldige tal i alle felter.</p>';
+                return;
+            }
+            if (currentAvg < 1 || currentAvg > 5 || targetAvg < 1 || targetAvg > 5) {
+                resultsDiv.innerHTML = '<p class="error">FEJL: Gennemsnit og mål skal ligge mellem 1.00 og 5.00.</p>';
+                return;
+            }
+            if (targetAvg >= 5 && currentAvg < 5) {
+                resultsDiv.innerHTML = '<p class="error">FEJL: Et gennemsnit på 5.00 kan ikke nås matematisk, hvis der allerede er givet under 5 stjerner.</p>';
+                return;
+            }
+
+            // Samlet nuværende stjernesum
+            const currentPoints = currentAvg * totalCount;
+            const targetPointsNow = targetAvg * totalCount;
+            const pointDeficit = targetPointsNow - currentPoints;
+
+            let html = '';
+            html += `<p><strong>Status nu:</strong> ${totalCount} bedømmelser med snit på ${currentAvg.toFixed(2)} = <strong>${currentPoints.toFixed(1)} stjerner i alt</strong>.</p>`;
+
+            // Scenarie A: Hvad sker der ved at vende ÉN 1-stjernet til en 5-stjernet?
+            const newPointsAfterOneFlip = currentPoints + 4; // -1 + 5 = +4 point
+            const newAvgAfterOneFlip = newPointsAfterOneFlip / totalCount;
+
+            // Hvor mange nye 5-stjernede svarer 1 flip til?
+            // Én 1-stjernet kræver X nye 5-stjernede for at holde mål M: (1 + 5X) / (1 + X) = M => X = (M - 1) / (5 - M)
+            const newFivesPerOneStar = (targetAvg - 1) / (5 - targetAvg);
+            const equivalentNewFivesForFlip = 4 / (5 - targetAvg);
+
+            html += `<hr>`;
+            html += `<p><strong>EFFEKT AF ÉN ENKELT SAG (1 stjerne -> 5 stjerner):</strong></p>`;
+            html += `<ul>`;
+            html += `<li>Vender du <strong>1 stk. 1-stjernet</strong> til <strong>5 stjerner</strong>, stiger det samlede regnskab med <strong>+4,0 point</strong> (snittet går fra ${currentAvg.toFixed(3)} til <strong>${newAvgAfterOneFlip.toFixed(3)}</strong>).</li>`;
+            html += `<li>Ved et mål på ${targetAvg.toFixed(2)} kræver hver ny 1-stjernet bedømmelse <span class="highlight">${newFivesPerOneStar.toFixed(1)} nye 5-stjernede</span> bare for at gå i nul.</li>`;
+            html += `<li>At vende én 1-stjernet til en 5-stjernet har derfor samme effekt på målet som at indsamle <span class="highlight">${equivalentNewFivesForFlip.toFixed(1)} helt nye 5-stjernede</span> bedømmelser!</li>`;
+            html += `</ul>`;
+            html += `<hr>`;
+
+            if (currentAvg >= targetAvg) {
+                html += `<p class="highlight">MÅL OPNÅET: I ligger allerede på eller over målsætningen på ${targetAvg.toFixed(2)}.</p>`;
+            } else {
+                // 1. Veksling af eksisterende 1-stjernede til 5-stjernede (+4 point pr. sag)
+                const flipsNeeded = Math.ceil(pointDeficit / 4);
+
+                // 2. Indsamling af helt nye 5-stjernede: (currentPoints + 5N) / (totalCount + N) >= targetAvg
+                // => N * (5 - targetAvg) >= targetAvg * totalCount - currentPoints
+                const newFivesNeeded = Math.ceil(pointDeficit / (5 - targetAvg));
+
+                html += `<p><strong>VEJEN TIL MÅLET (${targetAvg.toFixed(2)}):</strong></p>`;
+                html += `<p>I mangler lige nu <strong>${pointDeficit.toFixed(1)} stjernepoint</strong> for at ramme ${targetAvg.toFixed(2)}.</p>`;
+                html += `<ul>`;
+                html += `<li><strong>Mulighed A (Vende eksisterende sager):</strong><br>I skal veksle <span class="highlight">${flipsNeeded} stk. 1-stjernede</span> bedømmelser til 5-stjernede (hver sag giver +4 point).</li>`;
+                html += `<br>`;
+                html += `<li><strong>Mulighed B (Kun nye 5-stjernede uden at løse gamle sager):</strong><br>I skal indsamle <span class="highlight">${newFivesNeeded} helt nye 5-stjernede</span> bedømmelser i træk (uden en eneste under 5).</li>`;
+                html += `</ul>`;
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
